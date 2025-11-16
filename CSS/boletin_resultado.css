@@ -1,0 +1,182 @@
+body {
+  margin: 0;
+  padding: 0 20px 8px 20px;
+  background: #3d1010;
+  color: #fff; 
+  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  background: rgba(76,14,2,0.95);
+  height: 70px;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+}
+
+.logo {
+  position: fixed;
+  top: 10px;
+  right: 16px;
+  width: 64px;
+  height: auto;
+  z-index: 200;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+
+.boletin-wrapper {
+  max-width: 1100px;
+  margin: 110px auto 40px auto; 
+  background: #3d1010;
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+
+h1, h2 {
+  color: #fff;
+  text-align: center;
+}
+
+h2 a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* Botones de acción */
+.action-buttons {
+  margin: 20px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.action-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  min-width: 200px;
+}
+
+.delete-btn {
+  background: linear-gradient(135deg, #d32f2f, #b71c1c);
+  color: white;
+  box-shadow: 0 2px 8px rgba(179, 0, 0, 0.4);
+}
+
+.delete-btn:hover {
+  background: linear-gradient(135deg, #f44336, #d32f2f);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(179, 0, 0, 0.6);
+}
+
+.action-btn:active {
+  transform: translateY(0);
+}
+
+#content {
+  overflow-x: auto;
+}
+
+#tabla {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background:#2a0b0b;
+}
+
+#tabla thead tr {
+  background: rgba(76,14,2,0.9);
+  color: #fff;
+}
+
+#tabla th,
+#tabla td {
+  padding: 12px 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+  text-align: center;
+  color: #fff; 
+}
+
+#tabla tbody tr:nth-child(even) {
+  background: rgba(255,255,255,0.02);
+}
+
+#tabla tbody tr:hover {
+  background: rgba(255,255,255,0.08); /* Más transparente */
+  transition: background 0.2s ease;
+}
+
+/* Última fila destacada */
+#tabla tbody tr.last-row {
+  border-left: 3px solid #2196F3;
+  background: rgba(33, 150, 243, 0.05);
+}
+
+/* Resaltado temporal cuando se crea un registro nuevo */
+.highlight {
+  background: rgba(255,235,59,0.18) !important; 
+  transition: background 0.4s ease;
+}
+
+.footer-note {
+  text-align: center;
+  color: rgba(255,255,255,0.7);
+  margin-top: 16px;
+}
+
+/* Estilos para la gestión de notas */
+.acciones-notas {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  padding: 8px 4px;
+}
+
+.btn-eliminar {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.3s ease;
+  min-width: 80px;
+}
+
+.btn-eliminar:hover {
+  background: #c82333;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.btn-eliminar:active {
+  transform: translateY(0);
+}
+
+.mensaje-vacio {
+  text-align: center;
+  padding: 2rem;
+  color: rgba(255,255,255,0.7);
+  font-style: italic;
+  background: rgba(255,255,255,0.05);
+  border-radius: 8px;
+}
+
+.mensaje-error {
+  text-align: center;
+  padding: 2rem;
+  color: #ff6b6b;
+  background: rgba(255,107,107,0.1);
+  border-radius: 8px;
+  font-weight: bold;
+}

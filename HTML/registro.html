@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro</title>
+  <link rel="stylesheet" href="../CSS/registro.css">
+</head>
+<body>
+  <img src="logo.png" alt="Logo" class="logo">
+    <header></header>
+  <div class="container">
+    <h1>Registrarse al Boletin Digital</h1>
+  <main class="form-container">
+ <form id="registerForm">
+  <div class="form-group">
+    <label>Nombre y Apellido:</label>
+    <input type="text" name="NombreyApellido" placeholder="Escribe tu nombre y apellido">
+  </div>
+  <div class="form-group">
+    <label>DNI:</label>
+    <input type="text" name="DNI" placeholder="Escribe tu D.N.I">
+  </div>
+  <div class="form-group">
+    <label>Email:</label>
+    <input type="text" name="Email" placeholder="Escribe tu email">
+  </div>
+  <div class="form-group">
+    <label>Telefono:</label>
+
+    <input type="text" name="Telefono" placeholder="Escribe tu telefono">
+  </div>
+  <div class="form-group">
+    <label>Nombre usuario:</label>
+    <input type="text" name="Usuario" placeholder="Escribe tu usuario">
+  </div>
+  <div class="form-group">
+    <label>Contraseña:</label>
+    <input type="password" name="Contrasena" placeholder="Escribe tu contraseña">
+  </div>
+  <div class="form-group"  id="curso-container" style="display:none;">
+    <label>Curso:</label>
+    <select name="Curso" id="curso-select">
+      <option value="">Selecciona un curso</option>
+      <option value="7-1">7°1</option>
+      <option value="7-2">7°2</option>
+      <option value="7-3">7°3</option>
+    </select>
+  </div>
+  <div class="form-group" style> 
+    <label for="role">Rol:</label>
+    <select id="role" name="role" required>
+      <option value="">Selecciona un rol</option>
+      <option value="alumno">Alumno</option>
+      <option value="alumnado">Alumnado</option>
+      </select>
+  </div>
+  <button type="button" id="sendBtn">Continuar</button>
+</form>
+  </main>
+  <footer>
+    <p>&copy; Derechos de autor © 2025 Desarrollado por gmo.</p>
+  </footer>
+  <script>
+    const rolSelect = document.getElementById('role');
+    const cursoContainer = document.getElementById('curso-container');
+  
+    rolSelect.addEventListener('change', function () {
+      if (rolSelect.value === 'alumno') {
+        cursoContainer.style.display = 'block';
+      } else {
+        cursoContainer.style.display = 'none';
+      }
+    });
+  
+    const form = document.getElementById('registerForm');
+    const API_URL = 'http://172.16.54.1:3000/api/registro';
+  
+    async function sendForm() {
+      const data = {
+        nombre: form.elements['NombreyApellido'].value || '',
+        dni: form.elements['DNI'].value || '',
+        email: form.elements['Email'].value || '',
+        usuario: form.elements['Usuario'].value || '',
+        contrasena: form.elements['Contrasena'].value || '',
+        curso: form.elements['Curso'] ? form.elements['Curso'].value : '',
+        role: form.elements['role'].value || ''
+      };
+  
+      try {
+        console.log('Enviando a', API_URL, 'payload:', data);
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+  
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(`HTTP ${res.status} - ${txt}`);
+        }
+  
+        const json = await res.json().catch(() => null);
+        console.log('Respuesta registro:', json);
+        form.reset();
+        window.location.href = 'alumnos2.html';
+      } catch (error) {
+        console.error('Error al enviar el formulario:', error);
+        if (error instanceof TypeError && /failed to fetch/i.test(String(error))) {
+          alert('Error de red: no se pudo conectar al servidor. Asegúrate de que node server.js esté en ejecución y que la URL ' + API_URL + ' sea accesible.');
+        } else {
+          alert('Error al enviar el formulario. Revisa la consola para más detalles.');
+        }
+      }
+    }
+  
+    // Asociar el envío del formulario y el clic del botón al envío JS
+    form.addEventListener('submit', function (e) { e.preventDefault(); sendForm(); });
+    document.getElementById('sendBtn').addEventListener('click', sendForm);
+  </script>
+  <div class="boton-inicio">
+    <button onclick="window.location.href='index.html'">Inicio</button>
+  </div>
+</body>
+</html>

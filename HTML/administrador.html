@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrador</title>
+    <link rel="stylesheet" href="../CSS/adminstrador.css">
+</head>
+<body>
+    <img src="logo.png" alt="Logo" class="logo">
+    <header></header>
+  <div class="container">
+    <footer>
+    <p>&copy; Derechos de autor 2025 Desarrollado por gmo.</p>
+  </footer>
+  <form id="adminform">
+    <section class="card">
+      <h1>Seleccione</h1>
+      <button type="button" onclick="irAUsuarios()">Gestionar Usuarios</button>
+      <button type="button" onclick="window.location.href='consultas2.html'">Visualizar consultas</button>
+    </section>
+    </form>
+    <button onclick="window.location.href='index.html'">Inicio</button>
+    
+    <script>
+      //Funcion para ir a usuarios
+      function irAUsuarios() {
+        window.location.href = 'usuarios.html';
+      }
+    </script>
+  </div>
+</body>
+</html>

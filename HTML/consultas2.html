@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrador</title>
+    <link rel="stylesheet" href="../CSS/consultas2.css">
+</head>
+<header></header>
+<body>
+    <img src="logo.png" alt="Logo" class="logo">
+    <button class="btn-inicio" onclick="window.location.href='index.html'">Inicio</button>
+  <div class="container">
+    <footer>
+    <p>&copy; Derechos de autor © 2025 Desarrollado por gmo.</p>
+  </footer>
+    <section class="card">
+      <h1>Consultas</h1>
+      <h2> Áca se visualizan las consultas hechas por los usuarios.</h2>
+      <div id="listaConsultas" class="consultas-container">
+    <script>
+      function mostrarConsultas() {
+          const listaConsultas = document.getElementById('listaConsultas');
+          const consultas = JSON.parse(localStorage.getItem('consultas')) || [];
+          
+          if (consultas.length === 0) {
+              listaConsultas.innerHTML = '<p class="no-consultas">No hay consultas aún.</p>';
+              return;
+          }
+          
+          let html = '<h3>Consultas recibidas:</h3>';
+          consultas.forEach((consulta, index) => {
+              html += `
+                  <div class="consulta-item">
+                      <p class="consulta-texto"><strong>Consulta ${index + 1}:</strong> ${consulta.texto}</p>
+                      <p class="consulta-fecha">Fecha: ${consulta.fecha}</p>
+                  </div>
+              `;
+          });
+          
+          listaConsultas.innerHTML = html;
+      }
+      
+      // Mostrar consultas cuando cargue la página
+      document.addEventListener('DOMContentLoaded', mostrarConsultas);
+  </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Boletín - Visualizar</title>
+  <link rel="stylesheet" href="../CSS/boletin2.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; connect-src 'self' http://172.16.54.1:3000 http://172.16.54.1:3000 ws://172.16.54.1:3000">
+</head>
+<body>
+  <img src="logo.png" alt="Logo" class="logo">
+  <header></header>
+  <div class="container">
+    <h1>Boletín del alumno</h1>
+    <div id="resultArea">Cargando...</div>
+  </div>
+  <div class="boton-inicio">
+    <button onclick="window.location.href='index.html'">Inicio</button>
+  </div>
+  <script>
+    function qs(name){
+      const u = new URL(window.location.href);
+      return u.searchParams.get(name) || '';
+    }
+
+    function escapeHtml(s){
+      return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    async function load(){
+      const dni = qs('dni').trim();
+      const area = document.getElementById('resultArea');
+      if (!dni) return area.innerHTML = '<p>DNI no proporcionado.</p>';
+      area.innerHTML = '<p>Cargando boletín para el DNI '+escapeHtml(dni)+'...</p>';
+      try{
+        const res = await fetch(`http://172.16.54.1:3000/api/boletin/alumno?dni=${encodeURIComponent(dni)}`);
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error('HTTP '+res.status+' - '+txt);
+        }
+        const json = await res.json();
+        if (!json.ok) return area.innerHTML = '<p>Error: '+escapeHtml(json.error||'respuesta inválida')+'</p>';
+        const entries = json.data || [];
+        if (!entries.length) return area.innerHTML = '<p>No se encontraron notas para este DNI.</p>';
+        let html = '<table class="boletin-table">';
+        html += '<thead><tr><th>Materia</th><th>Curso</th><th>Nota</th><th>Informe</th><th>Fecha</th></tr></thead><tbody>';
+        entries.forEach(e=>{
+          html += `<tr><td>${escapeHtml(e.materia)}</td><td>${escapeHtml(e.curso)}</td><td>${escapeHtml(e.notas)}</td><td>${escapeHtml(e.informe)}</td><td>${escapeHtml(new Date(e.createdAt||'').toLocaleString())}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        area.innerHTML = html;
+      }catch(err){
+        console.error(err);
+        area.innerHTML = '<p>Error comunicándose con el servidor. Asegúrese de que la API esté corriendo en http://172.16.54.1:3000</p>';
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

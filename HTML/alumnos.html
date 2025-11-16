@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupos Boletin Digital</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; connect-src 'self' http://127.0.0.1:3000 http://127.0.0.1:5500 ws://127.0.0.1:5500">
+    <link rel="stylesheet" href="../CSS/alumnos.css">
+</head>
+<body>
+    <img src="logo.png" alt="Logo" class="logo">
+  <div class="container">
+      <h1>Alumnos</h1>
+      <form id="dniForm">
+        <label for="dniInput">Ingrese su DNI</label>
+        <div class="input-row">
+          <i class="fas fa-id-card"></i>
+          <input id="dniInput" name="dni" type="text" placeholder="DNI" required>
+          <button type="submit" id="viewBoletinBtn">Ver boletin</button>
+        </div>
+      </form>
+
+      <div id="resultArea">
+      </div>
+
+      <button onclick="window.location.href='index.html'">Inicio</button>
+
+      <footer>
+        <p>&copy; Derechos de autor © 2025 Desarrollado por gmo.</p>
+      </footer>
+
+      <script>
+        (function(){
+          const form = document.getElementById('dniForm');
+          const input = document.getElementById('dniInput');
+          const resultArea = document.getElementById('resultArea');
+
+          function showMessage(html) {
+            resultArea.innerHTML = html;
+          }
+
+          function renderTable(entries) {
+            if (!entries || !entries.length) {
+              return showMessage('<p>No se encontraron registros para ese DNI.</p>');
+            }
+            let html = '<table class="boletin-table">';
+            html += '<thead><tr><th>Materia</th><th>Curso</th><th>Nota</th><th>Informe</th><th>Fecha</th></tr></thead>';
+            html += '<tbody>';
+            entries.forEach(e => {
+              html += `<tr><td>${escapeHtml(e.materia || '')}</td><td>${escapeHtml(e.curso || '')}</td><td>${escapeHtml(e.notas || '')}</td><td>${escapeHtml(e.informe || '')}</td><td>${escapeHtml(new Date(e.createdAt || '').toLocaleString() || '')}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            showMessage(html);
+          }
+
+          function escapeHtml(s) {
+            return String(s)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&#39;');
+          }
+
+          form.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const dni = input.value && input.value.trim();
+            if (!dni) return showMessage('<p>Ingrese un DNI válido.</p>');
+            showMessage('<p>Cargando...</p>');
+            try {
+                  const resp = await fetch(`http://172.16.54.1:3000/api/boletin/alumno?dni=${encodeURIComponent(dni)}`);
+                  if (!resp.ok) throw new Error('Error en la petición');
+                  const json = await resp.json();
+                  if (!json.ok) return showMessage(`<p>Error: ${escapeHtml(json.error || 'respuesta inválida')}</p>`);
+                  // If no results by DNI, try fallback: fetch all boletin and filter by alumno name containing the input
+                  if (!json.data || !json.data.length) {
+                    try {
+                      const allResp = await fetch('http://172.16.54.1:3000/api/boletin');
+                      if (allResp.ok) {
+                        const allJson = await allResp.json();
+                        if (allJson && allJson.ok && Array.isArray(allJson.data)) {
+                          // First try: if user input looks like a name, search by name
+                          const q = String(dni).toLowerCase().trim();
+                          const filteredByName = allJson.data.filter(e => (String(e.alumno || '').toLowerCase().includes(q)));
+                          if (filteredByName.length) return renderTable(filteredByName);
+
+                          // Second try: if input is a DNI, try to resolve the user's name from /api/usuarios, then filter
+                          try {
+                            const usersResp = await fetch('http://172.16.54.1:3000/api/usuarios');
+                            if (usersResp.ok) {
+                              const usersJson = await usersResp.json();
+                              if (usersJson && usersJson.ok && Array.isArray(usersJson.data)) {
+                                const normalizedInput = String(dni).replace(/\s+/g, '').toLowerCase();
+                                const foundUser = usersJson.data.find(u => (String(u.DNI || u.dni || '').replace(/\s+/g,'').toLowerCase() === normalizedInput) || (String(u.usuario||'').toLowerCase()===normalizedInput));
+                                if (foundUser) {
+                                  const name = String(foundUser.NombreyApellido || foundUser.nombre || foundUser.usuario || '').toLowerCase().trim();
+                                  const filtered = allJson.data.filter(e => String(e.alumno||'').toLowerCase().includes(name));
+                                  if (filtered.length) return renderTable(filtered);
+                                }
+                              }
+                            }
+                          } catch (innerErr) {
+                            console.warn('Fallback users lookup failed', innerErr);
+                          }
+                        }
+                      }
+                    } catch (e) {
+                      console.warn('Fallback name-search failed', e);
+                    }
+                  }
+                  renderTable(json.data || []);
+            } catch (err) {
+              console.error(err);
+              showMessage('<p>Error comunicándose con el servidor. Asegúrese de que la API esté corriendo en http://172.16.54.1:3000</p>');
+            }
+          });
+          // Add a click handler for the "Ver boletin" button to navigate to boletin2.html with the DNI
+          const viewBtn = document.getElementById('viewBoletinBtn');
+          viewBtn.addEventListener('click', (ev) => {
+            const dni = input.value && input.value.trim();
+            if (!dni) return showMessage('<p>Ingrese un DNI válido.</p>');
+            // Navigate to boletin2 which will fetch and display the student's notes
+            window.location.href = `boletin2.html?dni=${encodeURIComponent(dni)}`;
+          });
+        })();
+      </script>
+</body>
+</html>

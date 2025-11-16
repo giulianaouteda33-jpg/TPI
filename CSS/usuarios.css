@@ -1,0 +1,115 @@
+/* Aesthetic styles aligned with boletin_resultado.css */
+body {
+  margin: 0;
+  padding: 0 20px 80px 20px;
+  background: linear-gradient(135deg, #3d1010);
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  background: rgba(76,14,2,0.95);
+  height: 70px;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+}
+
+.logo {
+  position: fixed;
+  top: 10px;
+  right: 16px;
+  width: 64px;
+  height: auto;
+  z-index: 200;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+
+.usuarios-card {
+  max-width: 1100px;
+  margin: 110px auto 40px auto; /* space for fixed header */
+  background: rgba(255,255,255,0.03);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+
+.header-boletin h1 {
+  color: #fff;
+  text-align: center;
+  margin: 0 0 12px 0;
+}
+
+.usuarios-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background: rgba(255,255,255,0.02);
+}
+
+.usuarios-table thead tr {
+  background: rgba(76,14,2,0.9);
+  color: #fff;
+}
+
+.usuarios-table th,
+.usuarios-table td {
+  padding: 12px 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+  text-align: left;
+  color: #fff;
+}
+
+.usuarios-table tbody tr:nth-child(even) {
+  background: rgba(255,255,255,0.02);
+}
+
+.usuarios-table tbody tr:hover {
+  background: rgba(255,255,255,0.04);
+}
+
+.usuarios-actions button {
+  margin-right: 8px;
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.boton-inicio {
+  text-align: center;
+  margin-top: 16px;
+}
+
+/* Resaltado temporal cuando se crea o se selecciona un registro */
+.highlight {
+  background: rgba(255,235,59,0.18) !important;
+  transition: background 0.4s ease;
+}
+/* Estilos para la gestión de usuarios */
+.estado-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  display: inline-block;
+  min-width: 90px;
+  text-align: center;
+}
+
+.estado-pendiente {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeaa7;
+}
+
+.estado-aprobado {
+  background-color: #3d1010
+}

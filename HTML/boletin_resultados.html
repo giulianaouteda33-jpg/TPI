@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Resultados - Boletín</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; connect-src 'self' http://172.16.54.1:3000 ws://172.16.54.1:5500">
+  <link rel="stylesheet" href="../CSS/boletin_resultado.css">
+  <link rel="stylesheet" href="../CSS/notas-gestion.css">
+</head>
+<body>
+    <img src="logo.png" alt="Logo" class="logo">
+    <header></header>
+  <div class="boletin-wrapper">
+    <h1>Resultados del Boletín</h1>
+    <h2><a href="boletin.html">Volver al formulario</a></h2>
+    
+    <div id="content">
+    <table id="tabla" border="1" cellpadding="6">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Alumno</th>
+          <th>Materia</th>
+          <th>Curso</th>
+          <th>Nota</th>
+          <th>Informe</th>
+          <th>Fecha</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    
+    <div class="footer-note">&copy; 2025 - Boletín</div>
+  </div>
+
+  <script>
+    // Mostrar resultado de la última carga
+    function mostrarResultado() {
+      const urlParams = new URLSearchParams(window.location.search);
+      
+      const alumno = urlParams.get('alumno');
+      const dni = urlParams.get('dni');
+      const materia = urlParams.get('materia');
+      const curso = urlParams.get('curso');
+      const notas = urlParams.get('notas');
+      const informe = urlParams.get('informe');
+      const mysql = urlParams.get('mysql');
+      const json = urlParams.get('json');
+  
+      // Buscar el div donde mostrar el resultado (si existe)
+      const resultadoDiv = document.getElementById('resultadoNota');
+      
+      if (alumno && resultadoDiv) {
+        let html = `
+          <div class="nota-item">
+            <h3>📋 Nota Cargada Correctamente</h3>
+            <div class="detalle-nota">
+              <p><strong>Alumno:</strong> ${alumno}</p>
+              <p><strong>DNI:</strong> ${dni}</p>
+              <p><strong>Materia:</strong> ${materia}</p>
+              <p><strong>Curso:</strong> ${curso}</p>
+              <p><strong>Nota:</strong> ${notas}</p>
+              <p><strong>Informe:</strong> ${informe}</p>
+            </div>
+            <div class="estado-sistemas">
+              <p><strong>Estado de guardado:</strong></p>
+              <p>🗃️ MySQL: ${mysql === 'si' ? '✅ Éxito' : '❌ Error'}</p>
+              <p>📄 JSON: ${json === 'si' ? '✅ Éxito' : '❌ Error'}</p>
+            </div>
+          </div>
+        `;
+        resultadoDiv.innerHTML = html;
+      }
+    }
+
+    // Cargar todos los registros en la tabla
+    async function cargarRegistros() {
+      try {
+        const response = await fetch('http://172.16.54.1:3000/api/boletin');
+        const result = await response.json();
+        
+        const tbody = document.querySelector('#tabla tbody');
+        tbody.innerHTML = '';
+        
+        if (!result.ok || !result.data || result.data.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="mensaje-vacio">
+                No hay notas cargadas en el sistema
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        
+        const registros = result.data;
+        
+        registros.forEach(registro => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${registro.id || ''}</td>
+            <td>${registro.alumno || 'N/A'}</td>
+            <td>${registro.materia || 'N/A'}</td>
+            <td>${registro.curso || 'N/A'}</td>
+            <td>${registro.notas || 'N/A'}</td>
+            <td>${registro.informe || 'N/A'}</td>
+            <td>${registro.createdAt ? new Date(registro.createdAt).toLocaleDateString() : 'N/A'}</td>
+            <td class="acciones-notas">
+              <button class="btn-eliminar" data-id="${registro.id}">Eliminar</button>
+            </td>
+          `;
+          
+          // Agregar evento al botón eliminar
+          tr.querySelector('.btn-eliminar').addEventListener('click', () => {
+            eliminarNota(registro.id, registro.alumno, tr);
+          });
+          
+          tbody.appendChild(tr);
+        });
+        
+      } catch (error) {
+        console.error('Error cargando registros:', error);
+        const tbody = document.querySelector('#tabla tbody');
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="mensaje-error">
+              Error al cargar las notas. Verifique la conexión al servidor.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Eliminar una nota específica
+    async function eliminarNota(id, alumno, rowElement) {
+      if (!confirm(`¿Estás seguro de eliminar la nota de "${alumno}"? Esta acción no se puede deshacer.`)) return;
+      
+      try {
+        const response = await fetch(`http://172.16.54.1:3000/api/boletin/${id}`, {
+          method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.ok) {
+          alert('✅ Nota eliminada correctamente');
+          // Eliminar la fila de la tabla
+          rowElement.remove();
+          
+          // Si no quedan más registros, mostrar mensaje
+          const tbody = document.querySelector('#tabla tbody');
+          if (tbody.children.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="8" class="mensaje-vacio">
+                  No hay notas cargadas en el sistema
+                </td>
+              </tr>
+            `;
+          }
+        } else {
+          alert('❌ Error: ' + result.error);
+        }
+      } catch (error) {
+        console.error('Error eliminando nota:', error);
+        alert('❌ Error de conexión al eliminar la nota');
+      }
+    }
+
+    // Event listeners cuando carga la página
+    document.addEventListener('DOMContentLoaded', function() {
+      mostrarResultado();
+      cargarRegistros();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+a<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Boletín Digital</title>
+  <link rel="stylesheet" href="../CSS/registro.css">
+</head>
+<body>
+  <img src="logo.png" alt="Logo" class="logo">
+    <header></header>
+  <div class="container">
+    <h1>Carga de Nota</h1>
+  <main class="form-container">
+ <form id="registerForm">
+  <div class="form-group">
+    <label>Nombre y Apellido:</label>
+    <input type="text" id="alumno" name="alumno" placeholder="Ingrese el nombre y apellido del alumno/a" required>
+  </div>
+  <div class="form-group">
+    <label>DNI del alumno:</label>
+    <input type="text" id="dniAlumno" name="dni" placeholder="Ingrese el DNI del alumno/a" required>
+  </div>
+  <div class="form-group" style> 
+    <label for="materia">Materia:</label>
+    <select id="materia" name="materia" required>
+      <option value="">Selecciona una materia</option>
+      <option value="software">Software</option>
+      <option value="hardware">Hardware</option>
+      <option value="programacion">Programación</option>
+      <option value="redes">Redes</option>
+      <option value="asistencia">Asistencia</option>
+      <option value="practicas">Prácticas Profesionalizantes</option>
+      </select>
+  </div>
+  <div class="form-group" style> 
+    <label for="curso">Curso:</label>
+    <select id="curso" name="curso" required>
+      <option value="">Selecciona un curso</option>
+      <option value="7-1">7°1</option>
+      <option value="7-2">7°2</option>
+      <option value="7-3">7°3</option>
+    </select>
+  </div>
+<div class="form-group" style> 
+    <label for="notas">Notas:</label>
+    <select id="notas" name="notas" required>
+      <option value="">Seleccione una nota</option>
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="7">7</option>
+      <option value="8">8</option>
+      <option value="9">9</option>
+      <option value="10">10</option>
+    </select>
+  </div>
+  <div class="form-group" style> 
+    <label for="infome">Informe:</label>
+    <select id="informe" name="informe" required>
+      <option value="">Selecciona el informe </option>
+      <option value="1er informe">1er informe </option>
+      <option value="2do informe">2do informe </option>
+      <option value="1er cuatrimestre">1er cuatrimestre </option>
+      <option value="2do cuatrimestre">2do cuatrimestre </option>
+      <option value="nota final">Nota final </option>
+      <option value="Rec.Dic">Rec. Dic </option>
+      <option value="Rec.Feb">Rec.Feb </option>
+    </select>
+  </div>
+  <button type="submit">Cargar nota</button>
+</form>
+  </main>
+  <div class="boton-inicio">
+    <button onclick="window.location.href='index.html'">Inicio</button>
+  </div>
+  <footer>
+    <p>&copy; Derechos de autor © 2025 Desarrollado por gmo.</p>
+  </footer>
+  
+  </html>
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      
+      const alumno = document.getElementById('alumno').value.trim();
+      const dni = document.getElementById('dniAlumno').value.trim();
+      const materia = document.getElementById('materia').value;
+      const curso = document.getElementById('curso').value;
+      const notas = document.getElementById('notas').value;
+      const informe = document.getElementById('informe').value;
+    
+      const payload = { alumno, dni, materia, curso, notas, informe };
+    
+      try {
+        // ✅ GUARDAR EN AMBOS SISTEMAS
+        const [resultMySQL, resultJSON] = await Promise.allSettled([
+          // MySQL (tabla notas)
+          fetch('http://172.16.54.1:3000/api/notas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }),
+          // JSON (archivo boletin.json)
+          fetch('http://172.16.54.1:3000/api/boletin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+        ]);
+    
+        let mysqlSuccess = false;
+        let jsonSuccess = false;
+        let mysqlData = null;
+    
+        // Verificar MySQL
+        if (resultMySQL.status === 'fulfilled') {
+          const response = resultMySQL.value;
+          if (response.ok) {
+            mysqlData = await response.json();
+            mysqlSuccess = true;
+            console.log('✅ Nota guardada en MySQL');
+          }
+        }
+    
+        // Verificar JSON
+        if (resultJSON.status === 'fulfilled') {
+          const response = resultJSON.value;
+          if (response.ok) {
+            jsonSuccess = true;
+            console.log('✅ Nota guardada en JSON');
+          }
+        }
+    
+        // Redirigir a boletin_resultados
+        const params = new URLSearchParams({
+          alumno: alumno,
+          dni: dni,
+          materia: materia,
+          curso: curso,
+          notas: notas,
+          informe: informe,
+          mysql: mysqlSuccess ? 'si' : 'no',
+          json: jsonSuccess ? 'si' : 'no'
+        });
+    
+        window.location.href = 'boletin_resultados.html?' + params.toString();
+    
+      } catch (err) {
+        console.error('Error:', err);
+        alert('Error de conexión con el servidor');
+      }
+    });
+    </script>
+    

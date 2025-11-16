@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestión de Usuarios - Boletín Digital</title>
+  <link rel="stylesheet" href="../CSS/boletin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../CSS/usuarios.css">
+  <link rel="stylesheet" href="../CSS/usuarios-gestion.css">
+</head>
+<body>
+  <img src="logo.png" alt="Logo" class="logo">
+  <div class="usuarios-card">
+    <div class="header-boletin">
+      <h1>Gestión de Usuarios</h1>
+    </div>
+
+    <!-- Solo filtro por estado -->
+    <div class="filtros-usuarios">
+      <div class="filtro-group">
+        <label for="filtroEstado">Mostrar:</label>
+        <select id="filtroEstado">
+          <option value="pendiente">Pendientes de revisión</option>
+          <option value="todos">Todos los usuarios</option>
+          <option value="aprobado">Usuarios aprobados</option>
+          <option value="rechazado">Usuarios rechazados</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tabla de usuarios -->
+    <table class="usuarios-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Usuario</th>
+          <th>Email</th>
+          <th>Curso</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="usersContainer">
+        <tr><td colspan="6">Cargando usuarios...</td></tr>
+      </tbody>
+    </table>
+
+    <div class="boton-inicio">
+      <button onclick="window.location.href='index.html'">Inicio</button>
+    </div>
+
+    <footer>
+      <p>Derechos de autor © 2025 Desarrollado por gmo.</p>
+    </footer>
+  </div>
+
+  <script>
+    (function(){
+      const container = document.getElementById('usersContainer');
+      const filtroEstado = document.getElementById('filtroEstado');
+
+      function getField(u, candidates) {
+        for (const k of candidates) {
+          if (u[k] !== undefined && u[k] !== null) return u[k];
+        }
+        return '';
+      }
+
+      function getEstado(u) {
+        const estado = String(getField(u, ['Estado','estado','status'])).toLowerCase();
+        return estado === 'pendiente' || estado === 'aprobado' || estado === 'rechazado' ? estado : 'pendiente';
+      }
+
+      const API_URL = 'http://172.16.54.1:3000/api/usuarios';
+
+      function renderUsers(list) {
+        container.innerHTML = '';
+        
+        // Aplicar filtro por estado
+        const filtroEstadoVal = filtroEstado.value;
+        let visibleUsers = list;
+        if (filtroEstadoVal !== 'todos') {
+          visibleUsers = list.filter(u => getEstado(u) === filtroEstadoVal);
+        }
+
+        if (!visibleUsers || !visibleUsers.length) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td colspan="6">No hay usuarios que coincidan con el filtro.</td>';
+          container.appendChild(tr);
+          return;
+        }
+
+        visibleUsers.forEach(u => {
+          const name = String(getField(u, ['nombre','NombreyApellido','Nombre','nombreCompleto','Nombre_y_Apellido']));
+          const usuario = String(getField(u, ['usuario','Usuario','user']));
+          const email = String(getField(u, ['email','Email','correo']));
+          const curso = String(getField(u, ['curso','Curso','grade']));
+          const estado = getEstado(u);
+          const uid = getField(u, ['ID_Usuarios','id']);
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${escapeHtml(name)}</td>
+            <td>${escapeHtml(usuario)}</td>
+            <td>${escapeHtml(email)}</td>
+            <td>${escapeHtml(curso)}</td>
+            <td><span class="estado-badge estado-${estado}">${estado}</span></td>
+            <td class="usuarios-actions">
+              ${estado === 'pendiente' ? `
+                <button class="btn-aceptar" data-id="${uid}">Aceptar</button>
+                <button class="btn-rechazar" data-id="${uid}">Rechazar</button>
+              ` : 
+              estado === 'aprobado' ? `
+                <span class="usuario-activo">✅ Activo</span>
+              ` : `
+                <span class="usuario-rechazado">❌ Rechazado</span>
+              `}
+            </td>
+          `;
+
+          // Event listeners solo para botones de aceptar/rechazar
+          if (estado === 'pendiente') {
+            tr.querySelector('.btn-aceptar').addEventListener('click', () => aceptarUsuario(uid, usuario, tr));
+            tr.querySelector('.btn-rechazar').addEventListener('click', () => rechazarUsuario(uid, usuario, tr));
+          }
+
+          container.appendChild(tr);
+        });
+      }
+
+      async function aceptarUsuario(userId, usuarioNombre, rowElement) {
+        if (!confirm(`¿Aceptar al usuario "${usuarioNombre}"? Podrá acceder al sistema.`)) return;
+
+        try {
+          const response = await fetch(`http://172.16.54.1:3000/api/usuarios/${userId}/approve`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+
+          const result = await response.json();
+
+          if (result.ok) {
+            alert('✅ Usuario aceptado correctamente');
+            // Actualizar la fila visualmente
+            const estadoBadge = rowElement.querySelector('.estado-badge');
+            estadoBadge.className = 'estado-badge estado-aprobado';
+            estadoBadge.textContent = 'aprobado';
+            
+            // Cambiar acciones a "Activo"
+            const accionesCell = rowElement.querySelector('.usuarios-actions');
+            accionesCell.innerHTML = '<span class="usuario-activo">✅ Activo</span>';
+          } else {
+            alert('❌ Error: ' + result.error);
+          }
+        } catch (error) {
+          console.error('Error aceptando usuario:', error);
+          alert('❌ Error al aceptar usuario. Verifique la conexión.');
+        }
+      }
+
+      async function rechazarUsuario(userId, usuarioNombre, rowElement) {
+        if (!confirm(`¿Rechazar al usuario "${usuarioNombre}"? No podrá acceder al sistema.`)) return;
+
+        try {
+          const response = await fetch(`http://172.16.54.1:3000/api/usuarios/${userId}/reject`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+
+          const result = await response.json();
+
+          if (result.ok) {
+            alert('✅ Usuario rechazado correctamente');
+            // Actualizar la fila visualmente
+            const estadoBadge = rowElement.querySelector('.estado-badge');
+            estadoBadge.className = 'estado-badge estado-rechazado';
+            estadoBadge.textContent = 'rechazado';
+            
+            // Cambiar acciones a "Rechazado"
+            const accionesCell = rowElement.querySelector('.usuarios-actions');
+            accionesCell.innerHTML = '<span class="usuario-rechazado">❌ Rechazado</span>';
+          } else {
+            alert('❌ Error: ' + result.error);
+          }
+        } catch (error) {
+          console.error('Error rechazando usuario:', error);
+          alert('❌ Error al rechazar usuario. Verifique la conexión.');
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      async function load() {
+        try {
+          const res = await fetch(API_URL);
+          const text = await res.text().catch(() => null);
+          let json = null;
+          try { json = text ? JSON.parse(text) : null; } catch (e) { json = null; }
+
+          if (!res.ok) {
+            console.error('Error HTTP cargando usuarios', res.status, text);
+            container.innerHTML = `<tr><td colspan="6">Error al cargar usuarios: HTTP ${res.status}</td></tr>`;
+            return;
+          }
+
+          if (!json || !json.ok) {
+            console.error('Error cargando usuarios (formato):', json || text);
+            container.innerHTML = '<tr><td colspan="6">No se pudieron cargar los usuarios.</td></tr>';
+            return;
+          }
+
+          const data = json.data || json;
+          renderUsers(Array.isArray(data) ? data : []);
+        } catch (err) {
+          console.error('Error fetch usuarios:', err);
+          container.innerHTML = '<tr><td colspan="6">Error conectando con el servidor.</td></tr>';
+        }
+      }
+
+      // Event listener para el filtro
+      filtroEstado.addEventListener('change', load);
+
+      document.addEventListener('DOMContentLoaded', load);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupos Boletin Digital</title>
+    <link rel="stylesheet" href="../CSS/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <img src="logo.png" alt="Logo" class="logo">
+  <div class="container">
+      <h1>Iniciar Sesión</h1>
+  <form id="loginForm" onsubmit="event.preventDefault();">
+        <br>
+        <label for="usuario">Nombre de Usuario</label>
+        <i class="fas fa-user"></i>
+        <input id="usuario" name="usuario" type="text" required>
+        </br>
+        <br>
+        <label for="contrasena">Contraseña</label>
+        <i class="fas fa-lock"></i>
+        <input id="contrasena" name="contrasena" type="password" required>
+        </br>
+  <br>
+    <button type="button" id="loginBtn">Continuar</button>
+        </br>
+      </form>
+      <button onclick="window.location.href='index.html'">Inicio</button>
+      <footer>
+        <p>&copy; Derechos de autor © 2025 Desarrollado por gmo.</p>
+      </footer>
+      <script>
+        (function () {
+          const form = document.getElementById('loginForm');
+          const API = 'http://172.16.54.1:3000/api/login';
+
+          async function doLogin(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            console.log('doLogin triggered');
+            const usuario = form.elements['usuario'].value.trim();
+            const contrasena = form.elements['contrasena'].value;
+            if (!usuario || !contrasena) return alert('Complete usuario y contraseña');
+
+            try {
+              const res = await fetch('http://172.16.54.1:3000/api/login', { // Fixed syntax error here
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuario, contrasena })
+              });
+            
+              const json = await res.json().catch(() => null);
+              if (!res.ok || !json || !json.ok) {
+                const msg = (json && json.error) ? json.error : `Error HTTP ${res.status}`;
+                return alert('Error al iniciar sesión: ' + msg);
+              }
+
+              // Login exitoso -> redirigir según rol (si es admin abrir usuarios.html)
+              try {
+                const returnedUser = json.user || {};
+                const loggedName = (returnedUser.usuario || usuario || '').toString().toLowerCase();
+                // If server returned an admin token, store it in localStorage for admin actions
+              } catch (err) {
+                console.error('Error processing login response:', err);
+              }
+            } catch (err) {
+              console.error('Error during login request:', err);
+              alert('Error al iniciar sesión. Intente nuevamente.');
+            }
+          }
+
+          form.addEventListener('submit', doLogin);
+        })();
+      </script>
+</body>
+</html>

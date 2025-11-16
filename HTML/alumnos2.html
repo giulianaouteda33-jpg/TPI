@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupos Boletin Digital</title>
+    <link rel="stylesheet" href="../CSS/alumnos2.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <img src="logo.png" alt="Logo" class="logo">
+    <header></header>
+  <div class="container">
+      <h1>Iniciar Sesión</h1>
+      <form id="loginForm">
+        <br> 
+        <label>Nombre de Usuario</label> 
+        <i class="fas fa-user"></i>
+        <input type="text" name="usuario" required>
+        </br>
+        <br>
+        <label for="contrasena">Contraseña</label>
+        <i class="fas fa-lock"></i>
+        <input id="contrasena" name="contrasena" type="password" required>
+        </br>
+  <br>
+    <button type="submit" id="btnLogin">Continuar</button>
+        </br>
+      </form>
+      <button onclick="window.location.href='index.html'">Inicio</button>
+      <footer>
+        <p>&copy; Derechos de autor © 2025 Desarrollado por gmo.</p>
+      </footer>
+<script>
+ const form = document.getElementById('loginForm');
+ const API_URL = 'http://172.16.54.1:3000/api/login';
+
+ form.addEventListener('submit', async (e) => {
+   e.preventDefault();
+   
+   const usuario = form.elements['usuario'].value.trim();
+   const contrasena = form.elements['contrasena'].value.trim();
+
+   if(!usuario || !contrasena) {
+     alert('Por favor completa todos los campos.');
+     return;
+    }
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuario, contrasena })
+     });
+
+      const data = await res.json();
+      console.log('Respuesta del servidor:',data);
+
+      if (!data.ok) {
+        alert(data.error || 'Error al iniciar sesion');
+        return; 
+      }
+
+      //Redirigir segun el role recibido
+
+      if (data.role === 'alumnado') {
+         window.location.href = 'boletin.html';
+      } else if (data.role === 'alumno') {
+          window.location.href = 'alumnos.html';
+      } else if (data.role === 'admin') {
+         window.location.href = 'administrador.html';
+      }   else {
+          alert ('Rol desconocido. Contacta con el administrador.');
+      }
+
+      } catch (err) {
+        console.error('Error en el login: ', err);
+        alert('No se pudo conectar con el servidor.');
+      }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foro de consultas</title>
+    <link rel="stylesheet" href="../CSS/consultas.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <img src="logo.png" alt="Logo" class="logo">
+    <header></header>
+  <div class="container">
+      <h1>Ingrese su consulta</h1>
+      <form id="registerForm">
+        <br> 
+        <textarea id="consultaInput" placeholder="Escriba su consulta aquí..." required></textarea>
+        </br>
+        <button type="submit">Enviar</button>
+        </br>
+      </form>
+      <button onclick="window.location.href='index.html'">Inicio</button>
+      <footer>
+        <p>&copy; Derechos de autor © 2025 Desarrollado por gmo.</p>
+      </footer>
+      <script>
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+          e.preventDefault(); 
+          
+          const consulta = document.getElementById('consultaInput').value;
+          
+          if (consulta.trim() !== '') {
+            // Obtener consultas existentes o crear array vacío
+            const consultasExistentes = JSON.parse(localStorage.getItem('consultas')) || [];
+            
+            // Agregar nueva consulta con fecha
+            const nuevaConsulta = {
+              texto: consulta,
+              fecha: new Date().toLocaleString()
+            };
+            
+            consultasExistentes.push(nuevaConsulta);
+            
+            // Guardar en localStorage
+            localStorage.setItem('consultas', JSON.stringify(consultasExistentes));
+            
+            // Limpiar el input
+            document.getElementById('consultaInput').value = '';
+            
+            alert('Consulta enviada correctamente');
+          }
+        });
+      </script>
+</body>
+</html>
